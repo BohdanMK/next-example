@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Recipe App
+
+A tutorial project — a full CRUD application for managing recipes and ingredients, built on a modern Next.js stack.
+
+The goal is to demonstrate how to wire together the typical tools of a real production project: authentication, database, forms, UI library, and global state.
+
+---
+
+## Stack
+
+| Layer | Technology | Version |
+|---|---|---|
+| Framework | Next.js (App Router) | 16 |
+| UI | React | 19 |
+| Language | TypeScript | 5 |
+| UI Components | MUI (Material UI) | 9 |
+| Styling | Emotion + Tailwind CSS | 11 / 4 |
+| ORM | Prisma | 7 |
+| Database | PostgreSQL (via Prisma Accelerate) | — |
+| Auth | NextAuth.js | v5 beta |
+| Global State | Zustand | 5 |
+| Forms | React Hook Form + Zod | 7 / 4 |
+| Hashing | bcryptjs | — |
+
+---
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── (auth)/          # protected pages (ingredients, recipes)
+│   ├── (public)/        # public pages (home, about)
+│   ├── api/auth/        # NextAuth route handler
+│   └── error/           # error page
+├── actions/             # Server Actions (CRUD operations)
+├── components/          # UI components
+│   ├── UI/              # header, footer, navigation
+│   └── modal/           # modal wrapper
+├── forms/               # forms (login, register, ingredient, recipe)
+├── store/               # Zustand stores (auth, ingredient, recipe)
+├── lib/                 # Prisma client
+├── auth/                # NextAuth config
+├── shema/               # Zod validation schemas
+└── theme.ts             # MUI theme
+```
+
+---
+
+## Key Patterns
+
+### Server Actions instead of API routes
+All mutations (create/update/delete) are implemented via Server Actions in `src/actions/` — no separate API endpoints.
+
+### Optimistic UI via Zustand
+After a Server Action, data is updated locally in the Zustand store without a full page reload.
+
+### Async components + Skeleton
+Lists (`ingredient-list-async`, `recipe-list-async`) are async Server Components wrapped in Suspense. A Skeleton is rendered while data is loading.
+
+### Authentication
+NextAuth v5 with Prisma Adapter and credentials provider. Auth state is synced to the client-side Zustand store via the `app-loader.tsx` HOC.
+
+---
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Required environment variables: `DATABASE_URL`, `AUTH_SECRET` (in `.env` file).
